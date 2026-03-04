@@ -3,7 +3,8 @@ import type { UserProfile } from "@/types/brand";
 import { generateSimpleAvatarPrompt } from "@/lib/prompts/avatar-prompt";
 
 const DASHSCOPE_API_KEY = process.env.DASHSCOPE_API_KEY;
-const DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com";
+// Using international endpoint for non-China regions (Singapore, Indonesia, etc.)
+const DASHSCOPE_BASE_URL = "https://dashscope-intl.aliyuncs.com";
 
 // POST: Initiate avatar generation
 export async function POST(request: NextRequest) {
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
     // Generate avatar prompt from user data
     const avatarPrompt = generateSimpleAvatarPrompt(userData);
 
-    // Initiate async image generation
+    // Initiate async image generation using qwen-image-plus
     const response = await fetch(`${DASHSCOPE_BASE_URL}/api/v1/services/aigc/text2image/image-synthesis`, {
       method: "POST",
       headers: {
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
         "X-DashScope-Async": "enable",
       },
       body: JSON.stringify({
-        model: "wanx-v1",
+        model: "qwen-image-plus",
         input: {
           prompt: avatarPrompt,
         },

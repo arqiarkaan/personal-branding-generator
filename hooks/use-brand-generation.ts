@@ -40,7 +40,7 @@ export function useBrandGeneration(options?: UseBrandGenerationOptions) {
 
         setGenerationStatus((prev) => ({ ...prev, [outputType]: "streaming" }));
 
-        // Handle streaming response
+        // Handle streaming response - toTextStreamResponse() returns plain text chunks
         const reader = response.body?.getReader();
         const decoder = new TextDecoder();
         let fullContent = "";
@@ -50,25 +50,20 @@ export function useBrandGeneration(options?: UseBrandGenerationOptions) {
             const { done, value } = await reader.read();
             if (done) break;
 
+            // Decode the chunk and append directly (plain text format)
             const chunk = decoder.decode(value, { stream: true });
-            // Parse the data stream format
-            const lines = chunk.split("\n");
-            for (const line of lines) {
-              if (line.startsWith("0:")) {
-                const text = line.slice(2).replace(/^"(.*)"$/, "$1");
-                fullContent += text;
-                setGeneratedContent((prev) => ({
-                  ...prev,
-                  [outputType]: fullContent,
-                }));
-              }
-            }
+            fullContent += chunk;
+            setGeneratedContent((prev) => ({
+              ...prev,
+              [outputType]: fullContent,
+            }));
           }
         }
 
         setGenerationStatus((prev) => ({ ...prev, [outputType]: "completed" }));
         options?.onComplete?.();
       } catch (error) {
+        console.error(`Error generating ${outputType}:`, error);
         setGenerationStatus((prev) => ({ ...prev, [outputType]: "error" }));
         options?.onError?.(error instanceof Error ? error : new Error(String(error)));
       }

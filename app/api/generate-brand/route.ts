@@ -9,8 +9,9 @@ import { generateStrengthsNarrativePrompt } from "@/lib/prompts/strengths-narrat
 import { generateBrandTaglinePrompt } from "@/lib/prompts/brand-tagline";
 
 // Create Qwen provider
+// Using international endpoint for non-China regions (Singapore, Indonesia, etc.)
 const qwen = createQwen({
-  baseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  baseURL: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
   apiKey: process.env.DASHSCOPE_API_KEY,
 });
 
@@ -54,9 +55,9 @@ export async function POST(request: NextRequest) {
         });
     }
 
-    // Stream text generation
+    // Stream text generation using qwen3.5-plus
     const result = streamText({
-      model: qwen("qwen-plus"),
+      model: qwen("qwen3.5-plus"),
       messages: [{ role: "user", content: prompt }],
     });
 
