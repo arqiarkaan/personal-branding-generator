@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { GemIcon, CopyIcon, CheckIcon, LoaderIcon } from "lucide-react";
 import type { GenerationStatus } from "@/types/brand";
+import { parseMarkdownWithNewlines } from "@/lib/utils/markdown";
 import * as React from "react";
 
 interface ValuePropositionProps {
@@ -64,7 +65,7 @@ export function ValueProposition({ content, status }: ValuePropositionProps) {
           </div>
         ) : (
           <p className="text-base leading-relaxed font-medium">
-            {content}
+            {parseMarkdownWithNewlines(content)}
             {status === "streaming" && (
               <span className="inline-block w-1.5 h-5 bg-primary animate-pulse ml-0.5" />
             )}

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import type { GeneratedBrand, UserProfile } from "@/types/brand";
 
@@ -19,7 +18,7 @@ export function BrandCardPreview({ profile, brand }: BrandCardPreviewProps) {
           {/* Avatar */}
           <div className="flex-shrink-0">
             {brand.avatarUrl ? (
-              <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-primary/20">
+              <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-primary/20 shadow-md">
                 <img
                   src={brand.avatarUrl}
                   alt="Professional Avatar"
@@ -27,9 +26,9 @@ export function BrandCardPreview({ profile, brand }: BrandCardPreviewProps) {
                 />
               </div>
             ) : (
-              <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center border-2 border-primary/20">
-                <span className="text-2xl font-bold text-muted-foreground">
-                  {profile.university?.charAt(0) || "?"}
+              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center border-2 border-primary/20">
+                <span className="text-2xl font-bold text-primary">
+                  {profile.major?.charAt(0) || profile.university?.charAt(0) || "?"}
                 </span>
               </div>
             )}
@@ -41,11 +40,11 @@ export function BrandCardPreview({ profile, brand }: BrandCardPreviewProps) {
               {profile.major || "Professional"}
             </h2>
             <p className="text-sm text-muted-foreground truncate">
-              {profile.university}
+              {profile.university} {profile.degreeLevel && `• ${profile.degreeLevel}`}
             </p>
             {brand.brandTagline && (
-              <p className="mt-2 text-lg font-semibold text-primary">
-                "{brand.brandTagline}"
+              <p className="mt-2 text-lg font-semibold text-primary italic">
+                &ldquo;{brand.brandTagline}&rdquo;
               </p>
             )}
           </div>
@@ -85,7 +84,7 @@ export function BrandCardPreview({ profile, brand }: BrandCardPreviewProps) {
               Elevator Pitch
             </h3>
             <p className="text-sm leading-relaxed italic">
-              "{brand.elevatorPitch}"
+              &ldquo;{brand.elevatorPitch}&rdquo;
             </p>
           </div>
         )}

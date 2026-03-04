@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ZapIcon, CopyIcon, CheckIcon, LoaderIcon } from "lucide-react";
 import type { GenerationStatus } from "@/types/brand";
+import { parseMarkdownWithNewlines } from "@/lib/utils/markdown";
 import * as React from "react";
 
 interface StrengthsNarrativeProps {
@@ -62,8 +63,8 @@ export function StrengthsNarrative({ content, status }: StrengthsNarrativeProps)
             <div className="h-4 bg-muted animate-pulse rounded w-3/4" />
           </div>
         ) : (
-          <div className="text-base leading-relaxed whitespace-pre-wrap">
-            {content}
+          <div className="text-base leading-relaxed">
+            {parseMarkdownWithNewlines(content)}
             {status === "streaming" && (
               <span className="inline-block w-1.5 h-5 bg-primary animate-pulse ml-0.5" />
             )}

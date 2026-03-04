@@ -11,32 +11,71 @@ interface BrandCardExportProps {
   brand: GeneratedBrand;
 }
 
+// Convert image URL to base64 to avoid CORS issues
+async function imageToBase64(url: string): Promise<string | null> {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
 export function BrandCardExport({ profile, brand }: BrandCardExportProps) {
   const [isExporting, setIsExporting] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [base64Avatar, setBase64Avatar] = React.useState<string | null>(null);
   const cardRef = React.useRef<HTMLDivElement>(null);
 
+  // Pre-convert avatar to base64 when brand changes
+  React.useEffect(() => {
+    if (brand.avatarUrl) {
+      imageToBase64(brand.avatarUrl).then(setBase64Avatar);
+    } else {
+      setBase64Avatar(null);
+    }
+  }, [brand.avatarUrl]);
+
   const handleExport = async () => {
-    if (!cardRef.current) return;
+    if (!cardRef.current) {
+      setError("Card element not found");
+      return;
+    }
 
     setIsExporting(true);
+    setError(null);
 
     try {
+      // Wait a bit for rendering to complete
+      await new Promise((resolve) => setTimeout(resolve, 200));
+
       const timestamp = new Date().toISOString().split("T")[0];
       const filename = `personal-brand-card-${timestamp}.png`;
 
       const dataUrl = await toPng(cardRef.current, {
-        quality: 1,
+        quality: 0.95,
         pixelRatio: 2,
         cacheBust: true,
+        // Skip fonts to avoid loading issues
         skipFonts: true,
       });
 
       const link = document.createElement("a");
       link.download = filename;
       link.href = dataUrl;
+      document.body.appendChild(link);
       link.click();
-    } catch (error) {
-      console.error("Export failed:", error);
+      document.body.removeChild(link);
+    } catch (err) {
+      console.error("Export failed:", err);
+      setError("Gagal mengunduh. Silakan coba lagi.");
     } finally {
       setIsExporting(false);
     }
@@ -53,31 +92,44 @@ export function BrandCardExport({ profile, brand }: BrandCardExportProps) {
           top: "-9999px",
           width: "800px",
           backgroundColor: "#ffffff",
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          overflow: "hidden",
         }}
       >
-        <ExportableCard profile={profile} brand={brand} />
+        <ExportableCard profile={profile} brand={brand} avatarBase64={base64Avatar} />
       </div>
 
-      <Button onClick={handleExport} disabled={isExporting} size="lg">
-        {isExporting ? (
-          <>
-            <LoaderIcon className="size-4 animate-spin" />
-            Mengunduh...
-          </>
-        ) : (
-          <>
-            <DownloadIcon className="size-4" />
-            Download Brand Card
-          </>
-        )}
-      </Button>
+      <div className="flex flex-col items-center gap-2">
+        <Button 
+          onClick={handleExport} 
+          disabled={isExporting} 
+          size="lg" 
+          className="gap-2 h-14 px-8 text-base font-medium"
+        >
+          {isExporting ? (
+            <>
+              <LoaderIcon className="size-5 animate-spin" />
+              Mengunduh...
+            </>
+          ) : (
+            <>
+              <DownloadIcon className="size-5" />
+              Download Brand Card
+            </>
+          )}
+        </Button>
+        {error && <p className="text-sm text-destructive">{error}</p>}
+      </div>
     </>
   );
 }
 
 // Separate component for the exportable card with inline styles
-function ExportableCard({ profile, brand }: BrandCardExportProps) {
+function ExportableCard({ 
+  profile, 
+  brand, 
+  avatarBase64 
+}: BrandCardExportProps & { avatarBase64: string | null }) {
   return (
     <div
       style={{
@@ -89,40 +141,39 @@ function ExportableCard({ profile, brand }: BrandCardExportProps) {
       {/* Header */}
       <div
         style={{
-          background: "linear-gradient(to bottom right, rgba(23, 23, 23, 0.05), rgba(23, 23, 23, 0.02))",
-          padding: "32px",
+          background: "linear-gradient(135deg, #f5f5f5 0%, #fafafa 100%)",
+          padding: "40px",
         }}
       >
         <div style={{ display: "flex", alignItems: "flex-start", gap: "24px" }}>
           {/* Avatar */}
           <div style={{ flexShrink: 0 }}>
-            {brand.avatarUrl ? (
+            {avatarBase64 ? (
               <img
-                src={brand.avatarUrl}
+                src={avatarBase64}
                 alt="Avatar"
                 style={{
-                  width: "96px",
-                  height: "96px",
+                  width: "100px",
+                  height: "100px",
                   borderRadius: "50%",
                   objectFit: "cover",
-                  border: "2px solid rgba(23, 23, 23, 0.1)",
+                  border: "3px solid #e5e5e5",
                 }}
               />
             ) : (
               <div
                 style={{
-                  width: "96px",
-                  height: "96px",
+                  width: "100px",
+                  height: "100px",
                   borderRadius: "50%",
-                  backgroundColor: "#f5f5f5",
+                  background: "linear-gradient(135deg, #171717 0%, #404040 100%)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  border: "2px solid rgba(23, 23, 23, 0.1)",
                 }}
               >
-                <span style={{ fontSize: "32px", fontWeight: "bold", color: "#737373" }}>
-                  {profile.university?.charAt(0) || "?"}
+                <span style={{ fontSize: "36px", fontWeight: "bold", color: "#ffffff" }}>
+                  {profile.major?.charAt(0) || profile.university?.charAt(0) || "?"}
                 </span>
               </div>
             )}
@@ -130,23 +181,24 @@ function ExportableCard({ profile, brand }: BrandCardExportProps) {
 
           {/* Info */}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 style={{ fontSize: "24px", fontWeight: "bold", margin: 0 }}>
+            <h2 style={{ fontSize: "28px", fontWeight: "bold", margin: 0, color: "#171717" }}>
               {profile.major || "Professional"}
             </h2>
-            <p style={{ fontSize: "14px", color: "#737373", margin: "4px 0 0 0" }}>
-              {profile.university}
+            <p style={{ fontSize: "16px", color: "#525252", margin: "4px 0 0 0" }}>
+              {profile.university} {profile.degreeLevel && `• ${profile.degreeLevel}`}
             </p>
             {brand.brandTagline && (
               <p
                 style={{
-                  fontSize: "18px",
+                  fontSize: "20px",
                   fontWeight: 600,
                   color: "#171717",
-                  marginTop: "12px",
+                  marginTop: "16px",
                   fontStyle: "italic",
+                  lineHeight: 1.4,
                 }}
               >
-                "{brand.brandTagline}"
+                &ldquo;{brand.brandTagline}&rdquo;
               </p>
             )}
           </div>
@@ -155,11 +207,11 @@ function ExportableCard({ profile, brand }: BrandCardExportProps) {
 
       {/* Value Proposition */}
       {brand.valueProposition && (
-        <div style={{ padding: "24px 32px", backgroundColor: "rgba(23, 23, 23, 0.02)" }}>
-          <h3 style={{ fontSize: "12px", fontWeight: 600, color: "#737373", marginBottom: "8px", textTransform: "uppercase" }}>
+        <div style={{ padding: "32px 40px", backgroundColor: "#fafafa" }}>
+          <h3 style={{ fontSize: "11px", fontWeight: 700, color: "#737373", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
             Value Proposition
           </h3>
-          <p style={{ fontSize: "14px", lineHeight: 1.6, margin: 0 }}>{brand.valueProposition}</p>
+          <p style={{ fontSize: "15px", lineHeight: 1.7, margin: 0, color: "#171717" }}>{brand.valueProposition}</p>
         </div>
       )}
 
@@ -167,14 +219,14 @@ function ExportableCard({ profile, brand }: BrandCardExportProps) {
       <div style={{ height: "1px", backgroundColor: "#e5e5e5" }} />
 
       {/* Main Content */}
-      <div style={{ padding: "32px" }}>
+      <div style={{ padding: "32px 40px" }}>
         {/* LinkedIn Bio */}
         {brand.linkedinBio && (
-          <div style={{ marginBottom: "24px" }}>
-            <h3 style={{ fontSize: "12px", fontWeight: 600, color: "#737373", marginBottom: "8px", textTransform: "uppercase" }}>
+          <div style={{ marginBottom: "28px" }}>
+            <h3 style={{ fontSize: "11px", fontWeight: 700, color: "#737373", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
               LinkedIn Bio
             </h3>
-            <p style={{ fontSize: "14px", lineHeight: 1.6, margin: 0, whiteSpace: "pre-wrap" }}>
+            <p style={{ fontSize: "15px", lineHeight: 1.7, margin: 0, whiteSpace: "pre-wrap", color: "#171717" }}>
               {brand.linkedinBio}
             </p>
           </div>
@@ -182,12 +234,12 @@ function ExportableCard({ profile, brand }: BrandCardExportProps) {
 
         {/* Elevator Pitch */}
         {brand.elevatorPitch && (
-          <div style={{ marginBottom: "24px" }}>
-            <h3 style={{ fontSize: "12px", fontWeight: 600, color: "#737373", marginBottom: "8px", textTransform: "uppercase" }}>
+          <div style={{ marginBottom: "28px" }}>
+            <h3 style={{ fontSize: "11px", fontWeight: 700, color: "#737373", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
               Elevator Pitch
             </h3>
-            <p style={{ fontSize: "14px", lineHeight: 1.6, margin: 0, fontStyle: "italic" }}>
-              "{brand.elevatorPitch}"
+            <p style={{ fontSize: "15px", lineHeight: 1.7, margin: 0, fontStyle: "italic", color: "#171717" }}>
+              &ldquo;{brand.elevatorPitch}&rdquo;
             </p>
           </div>
         )}
@@ -195,10 +247,10 @@ function ExportableCard({ profile, brand }: BrandCardExportProps) {
         {/* Core Strengths */}
         {brand.strengthsNarrative && (
           <div>
-            <h3 style={{ fontSize: "12px", fontWeight: 600, color: "#737373", marginBottom: "8px", textTransform: "uppercase" }}>
+            <h3 style={{ fontSize: "11px", fontWeight: 700, color: "#737373", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
               Core Strengths
             </h3>
-            <p style={{ fontSize: "14px", lineHeight: 1.6, margin: 0, whiteSpace: "pre-wrap" }}>
+            <p style={{ fontSize: "15px", lineHeight: 1.7, margin: 0, whiteSpace: "pre-wrap", color: "#171717" }}>
               {brand.strengthsNarrative}
             </p>
           </div>
@@ -207,7 +259,7 @@ function ExportableCard({ profile, brand }: BrandCardExportProps) {
 
       {/* Footer */}
       <div style={{ height: "1px", backgroundColor: "#e5e5e5" }} />
-      <div style={{ padding: "16px 32px", backgroundColor: "rgba(23, 23, 23, 0.02)", textAlign: "center" }}>
+      <div style={{ padding: "20px 40px", backgroundColor: "#fafafa", textAlign: "center" }}>
         <p style={{ fontSize: "12px", color: "#737373", margin: 0 }}>
           Personal Brand Architect | Generated with AI
         </p>

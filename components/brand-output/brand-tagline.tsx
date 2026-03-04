@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { QuoteIcon, CopyIcon, CheckIcon, LoaderIcon } from "lucide-react";
 import type { GenerationStatus } from "@/types/brand";
+import { parseMarkdown } from "@/lib/utils/markdown";
 import * as React from "react";
 
 interface BrandTaglineProps {
@@ -58,7 +59,7 @@ export function BrandTagline({ content, status }: BrandTaglineProps) {
           <div className="h-7 bg-muted animate-pulse rounded w-2/3" />
         ) : (
           <p className="text-xl font-semibold tracking-tight">
-            {content}
+            {parseMarkdown(content)}
             {status === "streaming" && (
               <span className="inline-block w-1.5 h-6 bg-primary animate-pulse ml-0.5" />
             )}

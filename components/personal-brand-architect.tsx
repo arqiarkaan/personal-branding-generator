@@ -14,7 +14,7 @@ import { ElevatorPitch } from "@/components/brand-output/elevator-pitch";
 import { ValueProposition } from "@/components/brand-output/value-proposition";
 import { StrengthsNarrative } from "@/components/brand-output/strengths-narrative";
 import { BrandTagline } from "@/components/brand-output/brand-tagline";
-import { ProfessionalAvatar } from "@/components/brand-output/professional-avatar";
+import { CreativeAvatar } from "@/components/brand-output/creative-avatar";
 import { BrandCardPreview } from "@/components/brand-card/brand-card-preview";
 import { BrandCardExport } from "@/components/brand-card/brand-card-export";
 import { SparklesIcon, RefreshCwIcon, LoaderIcon } from "lucide-react";
@@ -51,10 +51,9 @@ export function PersonalBrandArchitect() {
     status: avatarStatus,
     imageUrl: avatarUrl,
     generateAvatar,
+    setWaiting,
     reset: resetAvatar,
   } = useAvatarGeneration();
-
-  const isGenerating = currentStep === "generating";
 
   // Check if form is valid
   const isFormValid = React.useMemo(() => {
@@ -70,11 +69,32 @@ export function PersonalBrandArchitect() {
     if (!isFormValid) return;
 
     setCurrentStep("generating");
+    
+    // Set avatar to waiting state
+    setWaiting();
 
-    // Start all generations in parallel
+    // Start all text generations in parallel
     generateAllContent(userProfile);
-    generateAvatar(userProfile);
   };
+
+  // Generate avatar after text content is complete
+  React.useEffect(() => {
+    if (
+      currentStep === "generating" &&
+      generationStatus.linkedinBio === "completed" &&
+      generationStatus.brandTagline === "completed" &&
+      generationStatus.valueProposition === "completed" &&
+      generationStatus.strengthsNarrative === "completed" &&
+      avatarStatus.status === "waiting"
+    ) {
+      // Generate avatar with the generated content
+      generateAvatar(userProfile, {
+        tagline: generatedContent.brandTagline,
+        valueProposition: generatedContent.valueProposition,
+        strengths: generatedContent.strengthsNarrative,
+      });
+    }
+  }, [currentStep, generationStatus, avatarStatus.status, generatedContent, userProfile, generateAvatar]);
 
   // Check if all generations are complete
   const isAllComplete = React.useMemo(() => {
@@ -103,6 +123,15 @@ export function PersonalBrandArchitect() {
     setUserProfile(DEFAULT_USER_PROFILE);
     resetBrandGeneration();
     resetAvatar();
+  };
+
+  // Handle avatar retry
+  const handleAvatarRetry = () => {
+    generateAvatar(userProfile, {
+      tagline: generatedContent.brandTagline,
+      valueProposition: generatedContent.valueProposition,
+      strengths: generatedContent.strengthsNarrative,
+    });
   };
 
   // Generated brand object for card preview
@@ -248,10 +277,10 @@ export function PersonalBrandArchitect() {
                 content={generatedContent.brandTagline}
                 status={generationStatus.brandTagline}
               />
-              <ProfessionalAvatar
+              <CreativeAvatar
                 imageUrl={avatarUrl}
                 status={avatarStatus}
-                onRetry={() => generateAvatar(userProfile)}
+                onRetry={handleAvatarRetry}
               />
             </div>
           </div>
@@ -289,10 +318,10 @@ export function PersonalBrandArchitect() {
                 content={generatedContent.brandTagline}
                 status={generationStatus.brandTagline}
               />
-              <ProfessionalAvatar
+              <CreativeAvatar
                 imageUrl={avatarUrl}
                 status={avatarStatus}
-                onRetry={() => generateAvatar(userProfile)}
+                onRetry={handleAvatarRetry}
               />
             </div>
 

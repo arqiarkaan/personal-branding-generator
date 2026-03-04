@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LinkedinIcon, CopyIcon, CheckIcon, LoaderIcon } from "lucide-react";
 import type { GenerationStatus } from "@/types/brand";
+import { parseMarkdownWithNewlines } from "@/lib/utils/markdown";
 import * as React from "react";
 
 interface LinkedInBioProps {
@@ -61,8 +62,8 @@ export function LinkedInBio({ content, status }: LinkedInBioProps) {
             <div className="h-4 bg-muted animate-pulse rounded w-1/2" />
           </div>
         ) : (
-          <p className="text-base leading-relaxed whitespace-pre-wrap">
-            {content}
+          <p className="text-base leading-relaxed">
+            {parseMarkdownWithNewlines(content)}
             {status === "streaming" && (
               <span className="inline-block w-1.5 h-5 bg-primary animate-pulse ml-0.5" />
             )}

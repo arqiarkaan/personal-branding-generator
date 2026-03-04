@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import type { UserProfile, AvatarGenerationStatus } from "@/types/brand";
+import type { UserProfile, AvatarStatus } from "@/types/brand";
 
 interface UseAvatarGenerationOptions {
   pollInterval?: number;
@@ -10,9 +10,9 @@ interface UseAvatarGenerationOptions {
 
 export function useAvatarGeneration(options?: UseAvatarGenerationOptions) {
   const pollInterval = options?.pollInterval ?? 3000;
-  const maxAttempts = options?.maxAttempts ?? 40; // 2 minutes max
+  const maxAttempts = options?.maxAttempts ?? 60; // 3 minutes max
 
-  const [status, setStatus] = useState<AvatarGenerationStatus>({ status: "idle" });
+  const [status, setStatus] = useState<AvatarStatus>({ status: "idle" });
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const pollCountRef = useRef(0);
   const pollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -73,7 +73,11 @@ export function useAvatarGeneration(options?: UseAvatarGenerationOptions) {
   );
 
   const generateAvatar = useCallback(
-    async (userData: UserProfile) => {
+    async (userData: UserProfile, brandContent: {
+      tagline: string;
+      valueProposition: string;
+      strengths: string;
+    }) => {
       clearPolling();
       setStatus({ status: "pending" });
       setImageUrl(null);
@@ -82,7 +86,7 @@ export function useAvatarGeneration(options?: UseAvatarGenerationOptions) {
         const response = await fetch("/api/generate-avatar", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userData }),
+          body: JSON.stringify({ userData, brandContent }),
         });
 
         if (!response.ok) {
@@ -104,6 +108,10 @@ export function useAvatarGeneration(options?: UseAvatarGenerationOptions) {
     [pollInterval, pollStatus, clearPolling, options]
   );
 
+  const setWaiting = useCallback(() => {
+    setStatus({ status: "waiting" });
+  }, []);
+
   const reset = useCallback(() => {
     clearPolling();
     setStatus({ status: "idle" });
@@ -119,7 +127,9 @@ export function useAvatarGeneration(options?: UseAvatarGenerationOptions) {
     status,
     imageUrl,
     generateAvatar,
+    setWaiting,
     reset,
+    isWaiting: status.status === "waiting",
     isPending: status.status === "pending",
     isCompleted: status.status === "completed",
     isError: status.status === "error",

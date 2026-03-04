@@ -31,7 +31,7 @@ export interface GeneratedBrand {
   valueProposition: string;
   strengthsNarrative: string;
   brandTagline: string;
-  avatarUrl: string | null;
+  avatarUrl: string | null; // Creative avatar with background
 }
 
 // Generation status for each output type
@@ -43,13 +43,12 @@ export interface GenerationState {
   valueProposition: GenerationStatus;
   strengthsNarrative: GenerationStatus;
   brandTagline: GenerationStatus;
-  avatar: AvatarGenerationStatus;
+  avatar: AvatarStatus;
 }
 
-export interface AvatarGenerationStatus {
-  status: "idle" | "pending" | "completed" | "error";
+export interface AvatarStatus {
+  status: "idle" | "waiting" | "pending" | "completed" | "error";
   taskId?: string;
-  progress?: number;
 }
 
 // App step state
@@ -63,6 +62,11 @@ export interface GenerateBrandRequest {
 
 export interface GenerateAvatarRequest {
   userData: UserProfile;
+  brandContent: {
+    tagline: string;
+    valueProposition: string;
+    strengths: string;
+  };
 }
 
 export interface GenerateAvatarResponse {

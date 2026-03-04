@@ -55,9 +55,9 @@ export async function POST(request: NextRequest) {
         });
     }
 
-    // Stream text generation using qwen3.5-plus
+    // Stream text generation using qwen3.5-flash for faster generation
     const result = streamText({
-      model: qwen("qwen3.5-plus"),
+      model: qwen("qwen3.5-flash"),
       messages: [{ role: "user", content: prompt }],
     });
 
