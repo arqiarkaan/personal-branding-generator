@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { DownloadIcon, LoaderIcon } from "lucide-react";
+import { DownloadIcon, LoaderIcon, ImageOffIcon } from "lucide-react";
 import { toPng } from "html-to-image";
 import type { GeneratedBrand, UserProfile } from "@/types/brand";
 
@@ -11,10 +11,15 @@ interface BrandCardExportProps {
   brand: GeneratedBrand;
 }
 
-// Convert image URL to base64 to avoid CORS issues
-async function imageToBase64(url: string): Promise<string | null> {
+// Convert image URL to base64 using server proxy to avoid CORS issues
+async function imageToBase64(externalUrl: string): Promise<string | null> {
   try {
-    const response = await fetch(url);
+    // Use our server-side proxy to fetch the image
+    const proxyUrl = `/api/image-proxy?url=${encodeURIComponent(externalUrl)}`;
+    const response = await fetch(proxyUrl);
+    
+    if (!response.ok) return null;
+    
     const blob = await response.blob();
     
     return new Promise((resolve) => {
@@ -23,7 +28,8 @@ async function imageToBase64(url: string): Promise<string | null> {
       reader.onerror = () => resolve(null);
       reader.readAsDataURL(blob);
     });
-  } catch {
+  } catch (error) {
+    console.error("Failed to convert image to base64:", error);
     return null;
   }
 }
@@ -32,30 +38,60 @@ export function BrandCardExport({ profile, brand }: BrandCardExportProps) {
   const [isExporting, setIsExporting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [base64Avatar, setBase64Avatar] = React.useState<string | null>(null);
+  const [isConvertingAvatar, setIsConvertingAvatar] = React.useState(false);
+  const [showExportCard, setShowExportCard] = React.useState(false);
   const cardRef = React.useRef<HTMLDivElement>(null);
 
   // Pre-convert avatar to base64 when brand changes
   React.useEffect(() => {
     if (brand.avatarUrl) {
-      imageToBase64(brand.avatarUrl).then(setBase64Avatar);
+      setIsConvertingAvatar(true);
+      imageToBase64(brand.avatarUrl)
+        .then((result) => {
+          setBase64Avatar(result);
+          setIsConvertingAvatar(false);
+        })
+        .catch(() => {
+          setBase64Avatar(null);
+          setIsConvertingAvatar(false);
+        });
     } else {
       setBase64Avatar(null);
+      setIsConvertingAvatar(false);
     }
   }, [brand.avatarUrl]);
 
   const handleExport = async () => {
+    setError(null);
+    
+    // If avatar exists but hasn't been converted, try again
+    if (brand.avatarUrl && !base64Avatar && !isConvertingAvatar) {
+      setIsConvertingAvatar(true);
+      const result = await imageToBase64(brand.avatarUrl);
+      setBase64Avatar(result);
+      setIsConvertingAvatar(false);
+      
+      if (!result) {
+        // Continue without avatar instead of blocking
+        console.warn("Avatar failed to load, exporting without avatar");
+      }
+    }
+    
+    // Show the card for rendering
+    setShowExportCard(true);
+    
+    // Wait for card to be rendered
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    
     if (!cardRef.current) {
       setError("Card element not found");
+      setShowExportCard(false);
       return;
     }
 
     setIsExporting(true);
-    setError(null);
 
     try {
-      // Wait a bit for rendering to complete
-      await new Promise((resolve) => setTimeout(resolve, 200));
-
       const timestamp = new Date().toISOString().split("T")[0];
       const filename = `personal-brand-card-${timestamp}.png`;
 
@@ -63,7 +99,6 @@ export function BrandCardExport({ profile, brand }: BrandCardExportProps) {
         quality: 0.95,
         pixelRatio: 2,
         cacheBust: true,
-        // Skip fonts to avoid loading issues
         skipFonts: true,
       });
 
@@ -78,38 +113,63 @@ export function BrandCardExport({ profile, brand }: BrandCardExportProps) {
       setError("Gagal mengunduh. Silakan coba lagi.");
     } finally {
       setIsExporting(false);
+      setShowExportCard(false);
     }
   };
 
+  // Determine button state
+  const hasAvatar = !!brand.avatarUrl;
+  const isLoading = isConvertingAvatar || isExporting;
+
   return (
     <>
-      {/* Hidden card for export with fixed dimensions */}
-      <div
-        ref={cardRef}
-        style={{
-          position: "absolute",
-          left: "-9999px",
-          top: "-9999px",
-          width: "800px",
-          backgroundColor: "#ffffff",
-          fontFamily: "system-ui, -apple-system, sans-serif",
-          overflow: "hidden",
-        }}
-      >
-        <ExportableCard profile={profile} brand={brand} avatarBase64={base64Avatar} />
-      </div>
+      {/* Card for export - rendered on screen during export */}
+      {showExportCard && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isExporting) {
+              setShowExportCard(false);
+            }
+          }}
+        >
+          <div className="relative">
+            {isExporting && (
+              <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded-xl z-10">
+                <div className="flex items-center gap-2 bg-background px-4 py-2 rounded-lg shadow-lg">
+                  <LoaderIcon className="size-5 animate-spin" />
+                  <span>Mengunduh...</span>
+                </div>
+              </div>
+            )}
+            <div
+              ref={cardRef}
+              style={{
+                width: "800px",
+                backgroundColor: "#ffffff",
+                fontFamily: "system-ui, -apple-system, sans-serif",
+                overflow: "hidden",
+                borderRadius: "12px",
+                boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
+              }}
+            >
+              <ExportableCard profile={profile} brand={brand} avatarBase64={base64Avatar} />
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-col items-center gap-2">
         <Button 
           onClick={handleExport} 
-          disabled={isExporting} 
+          disabled={isLoading} 
           size="lg" 
           className="gap-2 h-14 px-8 text-base font-medium"
         >
-          {isExporting ? (
+          {isLoading ? (
             <>
               <LoaderIcon className="size-5 animate-spin" />
-              Mengunduh...
+              {isConvertingAvatar ? "Memuat avatar..." : "Mengunduh..."}
             </>
           ) : (
             <>
@@ -119,6 +179,12 @@ export function BrandCardExport({ profile, brand }: BrandCardExportProps) {
           )}
         </Button>
         {error && <p className="text-sm text-destructive">{error}</p>}
+        {hasAvatar && !base64Avatar && !isLoading && (
+          <p className="text-xs text-muted-foreground flex items-center gap-1">
+            <ImageOffIcon className="size-3" />
+            Memuat avatar...
+          </p>
+        )}
       </div>
     </>
   );
