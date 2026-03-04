@@ -22,47 +22,51 @@ export function ValueProposition({ content, status }: ValuePropositionProps) {
   };
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
+    <Card className="overflow-hidden">
+      <CardHeader className="pb-3 bg-gradient-to-r from-muted/50 to-muted/30">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <GemIcon className="size-5" />
-            <CardTitle className="text-lg">Value Proposition</CardTitle>
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <GemIcon className="size-5 text-primary" />
+            </div>
+            <div>
+              <CardTitle className="text-lg">Value Proposition</CardTitle>
+              <p className="text-xs text-muted-foreground mt-0.5">Apa yang membuat Anda unik</p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {status === "loading" || status === "streaming" ? (
-              <Badge variant="secondary" className="gap-1">
-                <LoaderIcon className="size-3 animate-spin" />
+              <Badge variant="secondary" className="gap-1.5 py-1.5 px-3 text-sm">
+                <LoaderIcon className="size-3.5 animate-spin" />
                 Generating...
               </Badge>
             ) : status === "completed" ? (
-              <Badge variant="default" className="gap-1">
-                <CheckIcon className="size-3" />
+              <Badge variant="default" className="gap-1.5 py-1.5 px-3 text-sm">
+                <CheckIcon className="size-3.5" />
                 Selesai
               </Badge>
             ) : status === "error" ? (
-              <Badge variant="destructive">Gagal</Badge>
+              <Badge variant="destructive" className="py-1.5 px-3 text-sm">Gagal</Badge>
             ) : null}
             {status === "completed" && (
-              <Button variant="ghost" size="icon" onClick={handleCopy}>
+              <Button variant="ghost" size="icon" onClick={handleCopy} className="h-9 w-9">
                 {copied ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
               </Button>
             )}
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">Apa yang membuat Anda unik</p>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-4">
         {status === "loading" ? (
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div className="h-4 bg-muted animate-pulse rounded" />
             <div className="h-4 bg-muted animate-pulse rounded w-1/2" />
           </div>
         ) : (
-          <p className="text-sm leading-relaxed font-medium">
+          <p className="text-base leading-relaxed font-medium">
             {content}
             {status === "streaming" && (
-              <span className="inline-block w-1 h-4 bg-primary animate-pulse ml-0.5" />
+              <span className="inline-block w-1.5 h-5 bg-primary animate-pulse ml-0.5" />
             )}
           </p>
         )}

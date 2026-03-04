@@ -68,48 +68,53 @@ export function SkillsSection({
     (s) =>
       s.toLowerCase().includes(techInput.toLowerCase()) &&
       !technicalSkills.includes(s)
-  ).slice(0, 5);
+  ).slice(0, 6);
 
   const filteredSoftSkills = SOFT_SKILLS.filter(
     (s) =>
       s.toLowerCase().includes(softInput.toLowerCase()) &&
       !softSkills.includes(s)
-  ).slice(0, 5);
+  ).slice(0, 6);
 
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center gap-2">
-          <WrenchIcon className="size-5" />
-          <CardTitle>Keahlian</CardTitle>
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary/10 rounded-lg">
+            <WrenchIcon className="size-6 text-primary" />
+          </div>
+          <div>
+            <CardTitle className="text-xl">Keahlian</CardTitle>
+            <CardDescription className="text-sm">
+              Keahlian teknis dan soft skills yang Anda miliki
+            </CardDescription>
+          </div>
         </div>
-        <CardDescription>
-          Keahlian teknis dan soft skills yang Anda miliki
-        </CardDescription>
       </CardHeader>
       <CardContent>
         <FieldGroup>
           {/* Technical Skills */}
           <Field>
-            <Label>Keahlian Teknis</Label>
+            <Label className="text-base">Keahlian Teknis</Label>
             <div className="flex gap-2">
               <Input
                 placeholder="Contoh: Python, React, Data Analysis"
                 value={techInput}
                 onChange={(e) => setTechInput(e.target.value)}
                 onKeyDown={handleTechKeyDown}
+                className="h-12 text-base"
               />
-              <Button variant="outline" size="icon" onClick={addTechnicalSkill}>
-                <PlusIcon className="size-4" />
+              <Button variant="outline" size="icon" onClick={addTechnicalSkill} className="h-12 w-12 shrink-0">
+                <PlusIcon className="size-5" />
               </Button>
             </div>
             {filteredTechSkills.length > 0 && techInput && (
-              <div className="flex flex-wrap gap-1 mt-2">
+              <div className="flex flex-wrap gap-2 mt-3">
                 {filteredTechSkills.map((skill) => (
                   <Badge
                     key={skill}
                     variant="secondary"
-                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground text-sm py-1.5 px-3 transition-colors"
                     onClick={() => {
                       onTechnicalSkillsChange([...technicalSkills, skill]);
                       setTechInput("");
@@ -122,13 +127,13 @@ export function SkillsSection({
             )}
             <div className="flex flex-wrap gap-2 mt-3">
               {technicalSkills.map((skill) => (
-                <Badge key={skill} variant="default" className="gap-1">
+                <Badge key={skill} variant="default" className="gap-1 text-sm py-1.5 px-3">
                   {skill}
                   <button
                     onClick={() => removeTechnicalSkill(skill)}
-                    className="ml-1 hover:text-destructive"
+                    className="ml-1 hover:text-destructive transition-colors"
                   >
-                    <XIcon className="size-3" />
+                    <XIcon className="size-3.5" />
                   </button>
                 </Badge>
               ))}
@@ -137,25 +142,26 @@ export function SkillsSection({
 
           {/* Soft Skills */}
           <Field>
-            <Label>Soft Skills</Label>
+            <Label className="text-base">Soft Skills</Label>
             <div className="flex gap-2">
               <Input
                 placeholder="Contoh: Komunikasi, Kepemimpinan"
                 value={softInput}
                 onChange={(e) => setSoftInput(e.target.value)}
                 onKeyDown={handleSoftKeyDown}
+                className="h-12 text-base"
               />
-              <Button variant="outline" size="icon" onClick={addSoftSkill}>
-                <PlusIcon className="size-4" />
+              <Button variant="outline" size="icon" onClick={addSoftSkill} className="h-12 w-12 shrink-0">
+                <PlusIcon className="size-5" />
               </Button>
             </div>
             {filteredSoftSkills.length > 0 && softInput && (
-              <div className="flex flex-wrap gap-1 mt-2">
+              <div className="flex flex-wrap gap-2 mt-3">
                 {filteredSoftSkills.map((skill) => (
                   <Badge
                     key={skill}
                     variant="secondary"
-                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
+                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground text-sm py-1.5 px-3 transition-colors"
                     onClick={() => {
                       onSoftSkillsChange([...softSkills, skill]);
                       setSoftInput("");
@@ -168,13 +174,13 @@ export function SkillsSection({
             )}
             <div className="flex flex-wrap gap-2 mt-3">
               {softSkills.map((skill) => (
-                <Badge key={skill} variant="default" className="gap-1">
+                <Badge key={skill} variant="default" className="gap-1 text-sm py-1.5 px-3">
                   {skill}
                   <button
                     onClick={() => removeSoftSkill(skill)}
-                    className="ml-1 hover:text-destructive"
+                    className="ml-1 hover:text-destructive transition-colors"
                   >
-                    <XIcon className="size-3" />
+                    <XIcon className="size-3.5" />
                   </button>
                 </Badge>
               ))}

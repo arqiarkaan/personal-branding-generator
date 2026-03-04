@@ -1,9 +1,11 @@
 "use client";
 
+import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -20,7 +22,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { GraduationCapIcon } from "lucide-react";
+import { GraduationCapIcon, PlusIcon } from "lucide-react";
 import { INDONESIAN_UNIVERSITIES } from "@/lib/constants/universities";
 import { MAJORS } from "@/lib/constants/majors";
 import type { DegreeLevel } from "@/types/brand";
@@ -42,78 +44,201 @@ export function AcademicSection({
   onMajorChange,
   onDegreeLevelChange,
 }: AcademicSectionProps) {
+  const [universityInput, setUniversityInput] = React.useState("");
+  const [majorInput, setMajorInput] = React.useState("");
+  const [universityOpen, setUniversityOpen] = React.useState(false);
+  const [majorOpen, setMajorOpen] = React.useState(false);
+
+  // Check if input exists in the list (case insensitive)
+  const universityExistsInList = React.useMemo(() => {
+    if (!universityInput) return true;
+    return INDONESIAN_UNIVERSITIES.some(
+      (u) => u.toLowerCase() === universityInput.toLowerCase()
+    );
+  }, [universityInput]);
+
+  const majorExistsInList = React.useMemo(() => {
+    if (!majorInput) return true;
+    return MAJORS.some((m) => m.toLowerCase() === majorInput.toLowerCase());
+  }, [majorInput]);
+
+  // Filter universities based on input
+  const filteredUniversities = React.useMemo(() => {
+    if (!universityInput) return [...INDONESIAN_UNIVERSITIES];
+    return [...INDONESIAN_UNIVERSITIES].filter((u) =>
+      u.toLowerCase().includes(universityInput.toLowerCase())
+    );
+  }, [universityInput]);
+
+  // Filter majors based on input
+  const filteredMajors = React.useMemo(() => {
+    if (!majorInput) return [...MAJORS];
+    return [...MAJORS].filter((m) =>
+      m.toLowerCase().includes(majorInput.toLowerCase())
+    );
+  }, [majorInput]);
+
+  // Show "Tambah" button when input doesn't match any existing item
+  const showAddUniversity = universityInput && !universityExistsInList;
+  const showAddMajor = majorInput && !majorExistsInList;
+
+  const handleAddUniversity = () => {
+    onUniversityChange(universityInput);
+    setUniversityInput("");
+    setUniversityOpen(false);
+  };
+
+  const handleAddMajor = () => {
+    onMajorChange(majorInput);
+    setMajorInput("");
+    setMajorOpen(false);
+  };
+
+  const handleUniversitySelect = (value: string) => {
+    onUniversityChange(value);
+    setUniversityInput("");
+    setUniversityOpen(false);
+  };
+
+  const handleMajorSelect = (value: string) => {
+    onMajorChange(value);
+    setMajorInput("");
+    setMajorOpen(false);
+  };
+
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center gap-2">
-          <GraduationCapIcon className="size-5" />
-          <CardTitle>Latar Belakang Akademik</CardTitle>
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary/10 rounded-lg">
+            <GraduationCapIcon className="size-6 text-primary" />
+          </div>
+          <div>
+            <CardTitle className="text-xl">Latar Belakang Akademik</CardTitle>
+            <CardDescription className="text-sm">
+              Informasi pendidikan Anda untuk membangun profil profesional
+            </CardDescription>
+          </div>
         </div>
-        <CardDescription>
-          Informasi pendidikan Anda untuk membangun profil profesional
-        </CardDescription>
       </CardHeader>
       <CardContent>
         <FieldGroup>
           <Field>
-            <Label htmlFor="university">Universitas</Label>
-            <Combobox items={[...INDONESIAN_UNIVERSITIES]}>
+            <Label htmlFor="university" className="text-base">Universitas</Label>
+            <Combobox
+              items={filteredUniversities}
+              open={universityOpen}
+              onOpenChange={setUniversityOpen}
+            >
               <ComboboxInput
                 id="university"
                 placeholder="Pilih atau ketik nama universitas"
-                value={university}
-                onChange={(e) => onUniversityChange(e.target.value)}
+                value={universityOpen ? universityInput : university}
+                onChange={(e) => {
+                  setUniversityInput(e.target.value);
+                  if (!universityOpen) setUniversityOpen(true);
+                }}
+                onFocus={() => setUniversityOpen(true)}
+                className="h-12 text-base"
               />
               <ComboboxContent>
-                <ComboboxEmpty>Universitas tidak ditemukan</ComboboxEmpty>
-                <ComboboxList>
-                  {(item) => (
-                    <ComboboxItem key={item} value={item}>
-                      {item}
-                    </ComboboxItem>
-                  )}
-                </ComboboxList>
+                {showAddUniversity ? (
+                  <div className="p-2">
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start gap-2 h-10 text-base"
+                      onClick={handleAddUniversity}
+                    >
+                      <PlusIcon className="size-4" />
+                      Tambah "{universityInput}"
+                    </Button>
+                  </div>
+                ) : filteredUniversities.length > 0 ? (
+                  <ComboboxList>
+                    {(item) => (
+                      <ComboboxItem
+                        key={item}
+                        value={item}
+                        className="py-3 text-base"
+                        onClick={() => handleUniversitySelect(item)}
+                      >
+                        {item}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                ) : (
+                  <ComboboxEmpty>Universitas tidak ditemukan</ComboboxEmpty>
+                )}
               </ComboboxContent>
             </Combobox>
           </Field>
 
           <Field>
-            <Label htmlFor="major">Jurusan / Program Studi</Label>
-            <Combobox items={[...MAJORS]}>
+            <Label htmlFor="major" className="text-base">Jurusan / Program Studi</Label>
+            <Combobox
+              items={filteredMajors}
+              open={majorOpen}
+              onOpenChange={setMajorOpen}
+            >
               <ComboboxInput
                 id="major"
                 placeholder="Pilih atau ketik jurusan"
-                value={major}
-                onChange={(e) => onMajorChange(e.target.value)}
+                value={majorOpen ? majorInput : major}
+                onChange={(e) => {
+                  setMajorInput(e.target.value);
+                  if (!majorOpen) setMajorOpen(true);
+                }}
+                onFocus={() => setMajorOpen(true)}
+                className="h-12 text-base"
               />
               <ComboboxContent>
-                <ComboboxEmpty>Jurusan tidak ditemukan</ComboboxEmpty>
-                <ComboboxList>
-                  {(item) => (
-                    <ComboboxItem key={item} value={item}>
-                      {item}
-                    </ComboboxItem>
-                  )}
-                </ComboboxList>
+                {showAddMajor ? (
+                  <div className="p-2">
+                    <Button
+                      variant="outline"
+                      className="w-full justify-start gap-2 h-10 text-base"
+                      onClick={handleAddMajor}
+                    >
+                      <PlusIcon className="size-4" />
+                      Tambah "{majorInput}"
+                    </Button>
+                  </div>
+                ) : filteredMajors.length > 0 ? (
+                  <ComboboxList>
+                    {(item) => (
+                      <ComboboxItem
+                        key={item}
+                        value={item}
+                        className="py-3 text-base"
+                        onClick={() => handleMajorSelect(item)}
+                      >
+                        {item}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                ) : (
+                  <ComboboxEmpty>Jurusan tidak ditemukan</ComboboxEmpty>
+                )}
               </ComboboxContent>
             </Combobox>
           </Field>
 
           <Field>
-            <Label htmlFor="degree">Jenjang Pendidikan</Label>
+            <Label htmlFor="degree" className="text-base">Jenjang Pendidikan</Label>
             <Select
               value={degreeLevel}
               onValueChange={(value) => onDegreeLevelChange(value as DegreeLevel)}
             >
-              <SelectTrigger id="degree">
+              <SelectTrigger id="degree" className="h-12 text-base">
                 <SelectValue placeholder="Pilih jenjang" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="D3">D3 (Diploma)</SelectItem>
-                  <SelectItem value="S1">S1 (Sarjana)</SelectItem>
-                  <SelectItem value="S2">S2 (Magister)</SelectItem>
-                  <SelectItem value="S3">S3 (Doktor)</SelectItem>
+                  <SelectItem value="D3" className="py-3 text-base">D3 (Diploma)</SelectItem>
+                  <SelectItem value="D4" className="py-3 text-base">D4 (Sarjana Terapan)</SelectItem>
+                  <SelectItem value="S1" className="py-3 text-base">S1 (Sarjana)</SelectItem>
+                  <SelectItem value="S2" className="py-3 text-base">S2 (Magister)</SelectItem>
+                  <SelectItem value="S3" className="py-3 text-base">S3 (Doktor)</SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>

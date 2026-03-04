@@ -116,7 +116,7 @@ export function PersonalBrandArchitect() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
       <Header />
       <ProgressIndicator currentStep={currentStep} />
 
@@ -124,9 +124,11 @@ export function PersonalBrandArchitect() {
         {/* Input Step */}
         {currentStep === "input" && (
           <div className="max-w-3xl mx-auto space-y-6">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold mb-2">Buat Personal Brand Anda</h2>
-              <p className="text-muted-foreground">
+            <div className="text-center mb-10">
+              <h2 className="text-3xl font-bold mb-3 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
+                Buat Personal Brand Anda
+              </h2>
+              <p className="text-muted-foreground text-lg">
                 Lengkapi informasi di bawah untuk menghasilkan personal branding kit profesional
               </p>
             </div>
@@ -192,20 +194,20 @@ export function PersonalBrandArchitect() {
             />
 
             {/* Submit Button */}
-            <div className="flex justify-center pt-4">
+            <div className="flex justify-center pt-6">
               <Button
                 size="lg"
                 onClick={handleSubmit}
                 disabled={!isFormValid}
-                className="gap-2"
+                className="gap-2 h-14 px-8 text-lg font-medium shadow-lg hover:shadow-xl transition-all"
               >
-                <SparklesIcon className="size-5" />
+                <SparklesIcon className="size-6" />
                 Generate My Brand
               </Button>
             </div>
 
             {!isFormValid && (
-              <p className="text-center text-sm text-muted-foreground">
+              <p className="text-center text-base text-muted-foreground">
                 Lengkapi universitas, jurusan, dan minimal satu keahlian untuk melanjutkan
               </p>
             )}
@@ -214,11 +216,13 @@ export function PersonalBrandArchitect() {
 
         {/* Generating Step */}
         {currentStep === "generating" && (
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-8">
-              <LoaderIcon className="size-8 animate-spin mx-auto mb-4 text-primary" />
-              <h2 className="text-2xl font-bold mb-2">Membuat Personal Brand Anda...</h2>
-              <p className="text-muted-foreground">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-10">
+              <div className="inline-flex items-center justify-center p-4 bg-primary/10 rounded-full mb-4">
+                <LoaderIcon className="size-10 animate-spin text-primary" />
+              </div>
+              <h2 className="text-3xl font-bold mb-3">Membuat Personal Brand Anda...</h2>
+              <p className="text-muted-foreground text-lg">
                 AI sedang menghasilkan konten branding profesional untuk Anda
               </p>
             </div>
@@ -255,16 +259,16 @@ export function PersonalBrandArchitect() {
 
         {/* Results Step */}
         {currentStep === "results" && (
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold mb-2">Personal Brand Anda Siap!</h2>
-              <p className="text-muted-foreground">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-10">
+              <h2 className="text-3xl font-bold mb-3">Personal Brand Anda Siap!</h2>
+              <p className="text-muted-foreground text-lg">
                 Berikut adalah personal branding kit profesional yang dihasilkan AI
               </p>
             </div>
 
             {/* Output Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
               <LinkedInBio
                 content={generatedContent.linkedinBio}
                 status={generationStatus.linkedinBio}
@@ -293,16 +297,16 @@ export function PersonalBrandArchitect() {
             </div>
 
             {/* Brand Card Preview */}
-            <div className="mb-8">
-              <h3 className="text-lg font-semibold mb-4">Preview Brand Card</h3>
+            <div className="mb-10">
+              <h3 className="text-xl font-semibold mb-4">Preview Brand Card</h3>
               <BrandCardPreview profile={userProfile} brand={generatedBrand} />
             </div>
 
             {/* Action Buttons */}
             <div className="flex justify-center gap-4">
               <BrandCardExport profile={userProfile} brand={generatedBrand} />
-              <Button variant="outline" size="lg" onClick={handleReset} className="gap-2">
-                <RefreshCwIcon className="size-4" />
+              <Button variant="outline" size="lg" onClick={handleReset} className="gap-2 h-14 px-6 text-base">
+                <RefreshCwIcon className="size-5" />
                 Mulai Ulang
               </Button>
             </div>
@@ -311,8 +315,10 @@ export function PersonalBrandArchitect() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t mt-16 py-6 text-center text-sm text-muted-foreground">
-        <p>Personal Brand Architect - Dibuat dengan AI untuk mahasiswa Indonesia</p>
+      <footer className="border-t mt-16 py-8 text-center bg-muted/30">
+        <p className="text-base text-muted-foreground">
+          Personal Brand Architect — Dibuat dengan AI untuk mahasiswa Indonesia
+        </p>
       </footer>
     </div>
   );

@@ -22,7 +22,7 @@ export interface UserProfile {
   values: string[];
 }
 
-export type DegreeLevel = "D3" | "S1" | "S2" | "S3";
+export type DegreeLevel = "D3" | "D4" | "S1" | "S2" | "S3";
 
 // Generated brand content
 export interface GeneratedBrand {
