@@ -1,0 +1,48 @@
+// Major Indonesian universities for suggestions
+export const INDONESIAN_UNIVERSITIES = [
+  // Public Universities (PTN)
+  "Universitas Indonesia (UI)",
+  "Institut Teknologi Bandung (ITB)",
+  "Universitas Gadjah Mada (UGM)",
+  "Institut Teknologi Sepuluh Nopember (ITS)",
+  "Universitas Airlangga (UNAIR)",
+  "Universitas Diponegoro (UNDIP)",
+  "Universitas Padjadjaran (UNPAD)",
+  "Universitas Hasanuddin (UNHAS)",
+  "Universitas Brawijaya (UB)",
+  "Universitas Andalas (UNAND)",
+  "Universitas Sumatera Utara (USU)",
+  "Universitas Sriwijaya (UNSRI)",
+  "Universitas Sebelas Maret (UNS)",
+  "Universitas Negeri Jakarta (UNJ)",
+  "Universitas Negeri Yogyakarta (UNY)",
+  "Universitas Pendidikan Indonesia (UPI)",
+  "Universitas Negeri Malang (UM)",
+  "Universitas Negeri Semarang (UNNES)",
+  "Universitas Jenderal Soedirman (UNSOED)",
+  "Universitas Tanjungpura (UNTAN)",
+
+  // Private Universities (PTS)
+  "Universitas Bina Nusantara (BINUS)",
+  "Universitas Pelita Harapan (UPH)",
+  "Universitas Trisakti",
+  "Universitas Tarumanagara (UNTAR)",
+  "Universitas Atma Jaya Jakarta",
+  "Universitas Atma Jaya Yogyakarta",
+  "Universitas Katolik Parahyangan",
+  "Universitas Kristen Maranatha",
+  "Universitas Kristen Petra",
+  "Universitas Sanata Dharma",
+  "Universitas Muhammadiyah Yogyakarta (UMY)",
+  "Universitas Muhammadiyah Malang (UMM)",
+  "Universitas Islam Indonesia (UII)",
+  "Universitas Ahmad Dahlan (UAD)",
+  "Telkom University",
+  "Institut Teknologi Indonesia (ITI)",
+  "Universitas Prasetiya Mulya",
+  "Universitas Ciputra (UC)",
+  "Universitas Multimedia Nusantara (UMN)",
+  "Universitas Bunda Mulia (UBM)",
+] as const;
+
+export type University = (typeof INDONESIAN_UNIVERSITIES)[number];

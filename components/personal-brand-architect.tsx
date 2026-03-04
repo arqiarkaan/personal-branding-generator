@@ -1,0 +1,319 @@
+"use client";
+
+import * as React from "react";
+import { Button } from "@/components/ui/button";
+import { Header } from "@/components/layout/header";
+import { ProgressIndicator } from "@/components/layout/progress-indicator";
+import { AcademicSection } from "@/components/forms/academic-section";
+import { SkillsSection } from "@/components/forms/skills-section";
+import { AchievementsSection } from "@/components/forms/achievements-section";
+import { GoalsSection } from "@/components/forms/goals-section";
+import { InterestsSection } from "@/components/forms/interests-section";
+import { LinkedInBio } from "@/components/brand-output/linkedin-bio";
+import { ElevatorPitch } from "@/components/brand-output/elevator-pitch";
+import { ValueProposition } from "@/components/brand-output/value-proposition";
+import { StrengthsNarrative } from "@/components/brand-output/strengths-narrative";
+import { BrandTagline } from "@/components/brand-output/brand-tagline";
+import { ProfessionalAvatar } from "@/components/brand-output/professional-avatar";
+import { BrandCardPreview } from "@/components/brand-card/brand-card-preview";
+import { BrandCardExport } from "@/components/brand-card/brand-card-export";
+import { SparklesIcon, RefreshCwIcon, LoaderIcon } from "lucide-react";
+import type { UserProfile, AppStep, DegreeLevel, GeneratedBrand } from "@/types/brand";
+import { useBrandGeneration } from "@/hooks/use-brand-generation";
+import { useAvatarGeneration } from "@/hooks/use-avatar-generation";
+
+const DEFAULT_USER_PROFILE: UserProfile = {
+  university: "",
+  major: "",
+  degreeLevel: "S1",
+  technicalSkills: [],
+  softSkills: [],
+  achievements: [],
+  certifications: [],
+  careerGoals: "",
+  targetIndustry: "",
+  interests: [],
+  values: [],
+};
+
+export function PersonalBrandArchitect() {
+  const [currentStep, setCurrentStep] = React.useState<AppStep>("input");
+  const [userProfile, setUserProfile] = React.useState<UserProfile>(DEFAULT_USER_PROFILE);
+
+  const {
+    generationStatus,
+    generatedContent,
+    generateAllContent,
+    reset: resetBrandGeneration,
+  } = useBrandGeneration();
+
+  const {
+    status: avatarStatus,
+    imageUrl: avatarUrl,
+    generateAvatar,
+    reset: resetAvatar,
+  } = useAvatarGeneration();
+
+  const isGenerating = currentStep === "generating";
+
+  // Check if form is valid
+  const isFormValid = React.useMemo(() => {
+    return (
+      userProfile.university.trim() !== "" &&
+      userProfile.major.trim() !== "" &&
+      (userProfile.technicalSkills.length > 0 || userProfile.softSkills.length > 0)
+    );
+  }, [userProfile]);
+
+  // Handle form submission
+  const handleSubmit = async () => {
+    if (!isFormValid) return;
+
+    setCurrentStep("generating");
+
+    // Start all generations in parallel
+    generateAllContent(userProfile);
+    generateAvatar(userProfile);
+  };
+
+  // Check if all generations are complete
+  const isAllComplete = React.useMemo(() => {
+    const textComplete =
+      generationStatus.linkedinBio === "completed" &&
+      generationStatus.elevatorPitch === "completed" &&
+      generationStatus.valueProposition === "completed" &&
+      generationStatus.strengthsNarrative === "completed" &&
+      generationStatus.brandTagline === "completed";
+
+    const avatarComplete = avatarStatus.status === "completed" || avatarStatus.status === "error";
+
+    return textComplete && avatarComplete;
+  }, [generationStatus, avatarStatus]);
+
+  // Move to results when complete
+  React.useEffect(() => {
+    if (isAllComplete && currentStep === "generating") {
+      setCurrentStep("results");
+    }
+  }, [isAllComplete, currentStep]);
+
+  // Handle reset
+  const handleReset = () => {
+    setCurrentStep("input");
+    setUserProfile(DEFAULT_USER_PROFILE);
+    resetBrandGeneration();
+    resetAvatar();
+  };
+
+  // Generated brand object for card preview
+  const generatedBrand: GeneratedBrand = {
+    linkedinBio: generatedContent.linkedinBio,
+    elevatorPitch: generatedContent.elevatorPitch,
+    valueProposition: generatedContent.valueProposition,
+    strengthsNarrative: generatedContent.strengthsNarrative,
+    brandTagline: generatedContent.brandTagline,
+    avatarUrl,
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <ProgressIndicator currentStep={currentStep} />
+
+      <main className="container mx-auto px-4 py-8">
+        {/* Input Step */}
+        {currentStep === "input" && (
+          <div className="max-w-3xl mx-auto space-y-6">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold mb-2">Buat Personal Brand Anda</h2>
+              <p className="text-muted-foreground">
+                Lengkapi informasi di bawah untuk menghasilkan personal branding kit profesional
+              </p>
+            </div>
+
+            {/* Form Sections */}
+            <AcademicSection
+              university={userProfile.university}
+              major={userProfile.major}
+              degreeLevel={userProfile.degreeLevel}
+              onUniversityChange={(value) =>
+                setUserProfile((p) => ({ ...p, university: value }))
+              }
+              onMajorChange={(value) =>
+                setUserProfile((p) => ({ ...p, major: value }))
+              }
+              onDegreeLevelChange={(value) =>
+                setUserProfile((p) => ({ ...p, degreeLevel: value as DegreeLevel }))
+              }
+            />
+
+            <SkillsSection
+              technicalSkills={userProfile.technicalSkills}
+              softSkills={userProfile.softSkills}
+              onTechnicalSkillsChange={(skills) =>
+                setUserProfile((p) => ({ ...p, technicalSkills: skills }))
+              }
+              onSoftSkillsChange={(skills) =>
+                setUserProfile((p) => ({ ...p, softSkills: skills }))
+              }
+            />
+
+            <AchievementsSection
+              achievements={userProfile.achievements}
+              certifications={userProfile.certifications}
+              onAchievementsChange={(achievements) =>
+                setUserProfile((p) => ({ ...p, achievements }))
+              }
+              onCertificationsChange={(certifications) =>
+                setUserProfile((p) => ({ ...p, certifications }))
+              }
+            />
+
+            <GoalsSection
+              careerGoals={userProfile.careerGoals}
+              targetIndustry={userProfile.targetIndustry}
+              onCareerGoalsChange={(value) =>
+                setUserProfile((p) => ({ ...p, careerGoals: value }))
+              }
+              onTargetIndustryChange={(value) =>
+                setUserProfile((p) => ({ ...p, targetIndustry: value }))
+              }
+            />
+
+            <InterestsSection
+              interests={userProfile.interests}
+              values={userProfile.values}
+              onInterestsChange={(interests) =>
+                setUserProfile((p) => ({ ...p, interests }))
+              }
+              onValuesChange={(values) =>
+                setUserProfile((p) => ({ ...p, values }))
+              }
+            />
+
+            {/* Submit Button */}
+            <div className="flex justify-center pt-4">
+              <Button
+                size="lg"
+                onClick={handleSubmit}
+                disabled={!isFormValid}
+                className="gap-2"
+              >
+                <SparklesIcon className="size-5" />
+                Generate My Brand
+              </Button>
+            </div>
+
+            {!isFormValid && (
+              <p className="text-center text-sm text-muted-foreground">
+                Lengkapi universitas, jurusan, dan minimal satu keahlian untuk melanjutkan
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Generating Step */}
+        {currentStep === "generating" && (
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-8">
+              <LoaderIcon className="size-8 animate-spin mx-auto mb-4 text-primary" />
+              <h2 className="text-2xl font-bold mb-2">Membuat Personal Brand Anda...</h2>
+              <p className="text-muted-foreground">
+                AI sedang menghasilkan konten branding profesional untuk Anda
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <LinkedInBio
+                content={generatedContent.linkedinBio}
+                status={generationStatus.linkedinBio}
+              />
+              <ElevatorPitch
+                content={generatedContent.elevatorPitch}
+                status={generationStatus.elevatorPitch}
+              />
+              <ValueProposition
+                content={generatedContent.valueProposition}
+                status={generationStatus.valueProposition}
+              />
+              <StrengthsNarrative
+                content={generatedContent.strengthsNarrative}
+                status={generationStatus.strengthsNarrative}
+              />
+              <BrandTagline
+                content={generatedContent.brandTagline}
+                status={generationStatus.brandTagline}
+              />
+              <ProfessionalAvatar
+                imageUrl={avatarUrl}
+                status={avatarStatus}
+                onRetry={() => generateAvatar(userProfile)}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Results Step */}
+        {currentStep === "results" && (
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold mb-2">Personal Brand Anda Siap!</h2>
+              <p className="text-muted-foreground">
+                Berikut adalah personal branding kit profesional yang dihasilkan AI
+              </p>
+            </div>
+
+            {/* Output Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+              <LinkedInBio
+                content={generatedContent.linkedinBio}
+                status={generationStatus.linkedinBio}
+              />
+              <ElevatorPitch
+                content={generatedContent.elevatorPitch}
+                status={generationStatus.elevatorPitch}
+              />
+              <ValueProposition
+                content={generatedContent.valueProposition}
+                status={generationStatus.valueProposition}
+              />
+              <StrengthsNarrative
+                content={generatedContent.strengthsNarrative}
+                status={generationStatus.strengthsNarrative}
+              />
+              <BrandTagline
+                content={generatedContent.brandTagline}
+                status={generationStatus.brandTagline}
+              />
+              <ProfessionalAvatar
+                imageUrl={avatarUrl}
+                status={avatarStatus}
+                onRetry={() => generateAvatar(userProfile)}
+              />
+            </div>
+
+            {/* Brand Card Preview */}
+            <div className="mb-8">
+              <h3 className="text-lg font-semibold mb-4">Preview Brand Card</h3>
+              <BrandCardPreview profile={userProfile} brand={generatedBrand} />
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex justify-center gap-4">
+              <BrandCardExport profile={userProfile} brand={generatedBrand} />
+              <Button variant="outline" size="lg" onClick={handleReset} className="gap-2">
+                <RefreshCwIcon className="size-4" />
+                Mulai Ulang
+              </Button>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t mt-16 py-6 text-center text-sm text-muted-foreground">
+        <p>Personal Brand Architect - Dibuat dengan AI untuk mahasiswa Indonesia</p>
+      </footer>
+    </div>
+  );
+}
